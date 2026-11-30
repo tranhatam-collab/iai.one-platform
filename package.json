@@ -12,7 +12,9 @@
     "db:migrate:local": "wrangler d1 migrations apply iai-db --local --config workers/api/wrangler.toml",
     "db:migrate:prod": "wrangler d1 migrations apply iai-db --config workers/api/wrangler.toml",
     "db:seed:local": "wrangler d1 execute iai-db --local --file packages/database/seeds/seed.sql --config workers/api/wrangler.toml",
-    "typecheck": "tsc --noEmit --project workers/api/tsconfig.json"
+    "typecheck": "tsc --noEmit --project workers/api/tsconfig.json",
+    "test:api": "npm run test --workspace=@iai/api-worker",
+    "test:api:smoke": "npm run test:smoke --workspace=@iai/api-worker"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260308.0",

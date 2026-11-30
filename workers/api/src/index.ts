@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { json, handleOptions } from './lib/cors'
+import { handleHealth }      from './routes/health'
 import { handleAdmin }       from './routes/admin'
 import { handleVerify }      from './routes/verify'
 import { handleUsers }       from './routes/users'
@@ -30,28 +31,9 @@ export default {
     const preflight = handleOptions(request, env.ALLOWED_ORIGINS ?? '*')
     if (preflight) return preflight
 
-    // ── Health check ──────────────────────────────────────
+    // ── Health check (no secrets / D1 / KV / R2) ───────────
     if (path === '/' || path === '/health') {
-      return json({
-        name:    'IAI API — Intelligence · Artistry · International',
-        version: '1.0.0',
-        status:  'ok',
-        env:     env.IAI_ENV ?? 'unknown',
-        ts:      new Date().toISOString(),
-        routes: [
-          'POST /v1/users/register',
-          'POST /v1/users/login',
-          'GET  /v1/users/me',
-          'GET  /v1/posts',
-          'POST /v1/posts',
-          'POST /v1/verify/post',
-          'POST /v1/verify/claim',
-          'GET  /v1/lessons',
-          'POST /v1/lessons/generate',
-          'POST /v1/media/upload',
-          'POST /v1/ipfs/pin',
-        ],
-      }, 200, origin, env.ALLOWED_ORIGINS)
+      return handleHealth(request, env)
     }
 
     // ── Route dispatcher ──────────────────────────────────
