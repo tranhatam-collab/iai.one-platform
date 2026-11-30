@@ -64,7 +64,8 @@ export async function handleMarketplace(
 
     // Sort combined
     type Item = { rating_avg?: number; student_count?: number; price?: number; created_at?: string }
-    const sorted = items.sort((a: Item, b: Item) => {
+    const typed = items as Item[]
+    const sorted = typed.sort((a, b) => {
       if (sort === 'rating')    return (b.rating_avg ?? 0) - (a.rating_avg ?? 0)
       if (sort === 'students')  return (b.student_count ?? 0) - (a.student_count ?? 0)
       if (sort === 'price_asc') return (a.price ?? 0) - (b.price ?? 0)

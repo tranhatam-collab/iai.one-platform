@@ -136,4 +136,6 @@ export type ApiErr    = { ok: false; error: string; code?: string }
 export type ApiRes<T> = ApiOk<T> | ApiErr
 
 export function ok<T>(data: T): ApiOk<T>    { return { ok: true, data } }
-export function err(msg: string, code?: string): ApiErr { return { ok: false, error: msg, code } }
+export function err(msg: string, code?: string): ApiErr {
+  return code === undefined ? { ok: false, error: msg } : { ok: false, error: msg, code }
+}
