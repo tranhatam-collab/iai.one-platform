@@ -23,7 +23,8 @@ export async function handleMarketplace(
     const sort     = url.searchParams.get('sort') ?? 'latest' // latest|rating|students|price_asc
     const q        = url.searchParams.get('q')
 
-    const items: unknown[] = []
+    type Item = { rating_avg?: number; student_count?: number; price?: number; created_at?: string }
+    const items: Item[] = []
 
     if (type !== 'document') {
       let courseQ = `SELECT c.id, 'course' as item_type, c.title, c.slug, c.description,
@@ -40,7 +41,7 @@ export async function handleMarketplace(
       if (q) { courseQ += ' AND (c.title LIKE ? OR c.description LIKE ?)'; cBinds.push(`%${q}%`, `%${q}%`) }
 
       const courses = await env.DB.prepare(courseQ).bind(...cBinds).all()
-      items.push(...courses.results)
+      items.push(...(courses.results as Item[]))
     }
 
     if (type !== 'course') {
@@ -59,12 +60,11 @@ export async function handleMarketplace(
       if (q) { docQ += ' AND (d.title LIKE ? OR d.description LIKE ?)'; dBinds.push(`%${q}%`, `%${q}%`) }
 
       const docs = await env.DB.prepare(docQ).bind(...dBinds).all()
-      items.push(...docs.results)
+      items.push(...(docs.results as Item[]))
     }
 
     // Sort combined
-    type Item = { rating_avg?: number; student_count?: number; price?: number; created_at?: string }
-    const sorted = items.sort((a: Item, b: Item) => {
+    const sorted = items.sort((a, b) => {
       if (sort === 'rating')    return (b.rating_avg ?? 0) - (a.rating_avg ?? 0)
       if (sort === 'students')  return (b.student_count ?? 0) - (a.student_count ?? 0)
       if (sort === 'price_asc') return (a.price ?? 0) - (b.price ?? 0)

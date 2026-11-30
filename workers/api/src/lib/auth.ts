@@ -11,8 +11,8 @@ async function getKey(secret: string): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', enc.encode(secret), ALG, false, ['sign', 'verify'])
 }
 
-function b64url(buf: ArrayBuffer): string {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)))
+function b64url(bytes: Uint8Array): string {
+  return btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
 
@@ -24,11 +24,11 @@ function b64urlDecode(s: string): Uint8Array {
 export async function signJWT(payload: Omit<JWTPayload, 'iat'>, secret: string): Promise<string> {
   const header = { alg: 'HS256', typ: 'JWT' }
   const enc = new TextEncoder()
-  const h = b64url(enc.encode(JSON.stringify(header)).buffer)
-  const p = b64url(enc.encode(JSON.stringify({ ...payload, iat: Math.floor(Date.now() / 1000) })).buffer)
+  const h = b64url(enc.encode(JSON.stringify(header)))
+  const p = b64url(enc.encode(JSON.stringify({ ...payload, iat: Math.floor(Date.now() / 1000) })))
   const key = await getKey(secret)
   const sig = await crypto.subtle.sign('HMAC', key, enc.encode(`${h}.${p}`))
-  return `${h}.${p}.${b64url(sig)}`
+  return `${h}.${p}.${b64url(new Uint8Array(sig))}`
 }
 
 export async function verifyJWT(token: string, secret: string): Promise<JWTPayload | null> {
